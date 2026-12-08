@@ -14,5 +14,16 @@ const entry =
   "TOOLS: CapCut, ElevenLabs, 9:16, cut 2s.";
 
 mkdirSync("/output", { recursive: true });
+
+// Validation guard: entry must be 1-280 UTF-8 chars and not whitespace-only
+// before anything is written, so a bad entry never lands in /output.
+const entryBytes = Buffer.byteLength(entry, "utf8");
+if (entryBytes < 1 || entryBytes > 280) {
+  throw new Error(`Entry must be 1-280 UTF-8 chars, got ${entryBytes}`);
+}
+if (entry.trim().length === 0) {
+  throw new Error("Entry must not be whitespace-only");
+}
+
 writeFileSync("/output/entry.txt", entry, "utf8");
 console.log(`Wrote ${entry.length} chars to /output/entry.txt`);
